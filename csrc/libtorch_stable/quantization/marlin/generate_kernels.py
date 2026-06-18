@@ -109,8 +109,11 @@ QUANT_CONFIGS = [
         "group_blocks": [2],
     },
     # MXFP8
+    # fp16 and bf16 activations, matching plain FP8 above. Without fp16, the
+    # documented online-mxfp8 W8A16 fallback crashes with an invalid thread
+    # config under dtype=float16 on SM<100 (no compiled template matched).
     {
-        "a_type": ["kBFloat16"],
+        "a_type": ["kFloat16", "kBFloat16"],
         "b_type": "kFE4M3fn",
         "s_type": "kFE8M0fnu",
         "thread_configs": THREAD_CONFIGS,

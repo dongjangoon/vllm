@@ -343,13 +343,17 @@ def test_fp8_block_marlin_padded_round_trip(shape):
     reason="FP8 Marlin is not supported on this GPU type.",
 )
 @pytest.mark.parametrize("shape", [(200, 288), (4640, 512)])
-def test_mxfp8_marlin_padded_round_trip(shape):
+@pytest.mark.parametrize("dtype", [torch.bfloat16, torch.float16])
+def test_mxfp8_marlin_padded_round_trip(shape, dtype):
     """MXFP8 exercises the e8m0 scale path, where padded 0.0 scales clamp to
-    2^-127 instead of zero and must still contribute nothing."""
+    2^-127 instead of zero and must still contribute nothing.
+
+    Both fp16 and bf16 activations are covered: the e8m0-scale Marlin kernels
+    are instantiated for both, so dtype=float16 must not fall through to an
+    uncompiled template (regression test for the online-mxfp8 fp16 fallback).
+    """
     size_n, size_k = shape
     group_size = 32
-    # The e8m0-scale Marlin kernels are only instantiated for bf16 activations.
-    dtype = torch.bfloat16
     layer = torch.nn.Module()
     layer.output_size_per_partition = size_n
     layer.input_size_per_partition = size_k
